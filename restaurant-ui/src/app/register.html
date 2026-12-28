@@ -1,0 +1,114 @@
+<div class="container py-4" style="max-width: 560px">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <div class="fs-1">☕</div>
+        <h2 class="mb-1">Create your account</h2>
+        <p class="text-muted mb-0">Join Arsh Cafe</p>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-danger" role="alert">{{ error() }}</div>
+      }
+
+      @if (pending()) {
+        <div class="alert alert-warning text-center" role="alert">
+          <strong>Account created.</strong><br />
+          Please wait until the admin assigns you as a staff. Then log in.
+        </div>
+        <a class="btn btn-primary w-100" routerLink="/login">Go to login</a>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <button type="button" class="btn w-100 h-100 py-3 rounded-4"
+                      [class.btn-primary]="accountType() === 'Customer'"
+                      [class.btn-outline-secondary]="accountType() !== 'Customer'"
+                      [attr.aria-pressed]="accountType() === 'Customer'"
+                      (click)="choose('Customer')">
+                <span class="d-block fs-3">🍽️</span>
+                <span class="d-block fw-bold">Customer</span>
+                <span class="d-block small">Order food</span>
+              </button>
+            </div>
+            <div class="col-6">
+              <button type="button" class="btn w-100 h-100 py-3 rounded-4"
+                      [class.btn-primary]="accountType() === 'Staff'"
+                      [class.btn-outline-secondary]="accountType() !== 'Staff'"
+                      [attr.aria-pressed]="accountType() === 'Staff'"
+                      (click)="choose('Staff')">
+                <span class="d-block fs-3">🧑‍🍳</span>
+                <span class="d-block fw-bold">Staff</span>
+                <span class="d-block small">Serve tables</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="phone">Phone <span class="text-danger">*</span></label>
+              <input id="phone" type="tel" class="form-control" formControlName="phone"
+                     [class.is-invalid]="invalid('phone')" inputmode="numeric" maxlength="10" autocomplete="tel" />
+              @if (invalid('phone')) {
+                <div class="invalid-feedback">Enter a 10-digit phone number.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+              <input id="email" type="email" class="form-control" formControlName="email"
+                     [class.is-invalid]="invalid('email')" autocomplete="email" />
+              @if (invalid('email')) {
+                <div class="invalid-feedback">Enter a valid email address.</div>
+              }
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="username">Username <span class="text-muted small">(optional)</span></label>
+              <input id="username" type="text" class="form-control" formControlName="username"
+                     [class.is-invalid]="invalid('username')" autocomplete="username" />
+              @if (invalid('username')) {
+                <div class="invalid-feedback">3 to 30 letters, digits or underscores, with at least one letter.</div>
+              }
+              <div class="form-text">Leave empty to log in with your phone number.</div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="password">Password <span class="text-danger">*</span></label>
+              <input id="password" [type]="showPassword() ? 'text' : 'password'" class="form-control" formControlName="password"
+                     [class.is-invalid]="invalid('password')" autocomplete="new-password" />
+              @if (invalid('password')) {
+                <div class="invalid-feedback">At least 8 characters.</div>
+              }
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="confirm">Confirm password <span class="text-danger">*</span></label>
+              <input id="confirm" [type]="showPassword() ? 'text' : 'password'" class="form-control"
+                     formControlName="confirm" [class.is-invalid]="invalid('confirm')" autocomplete="new-password" />
+              @if (invalid('confirm')) {
+                <div class="invalid-feedback">
+                  {{ form.controls.confirm.value ? 'Passwords do not match.' : 'Please confirm your password.' }}
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" id="show" #show
+                   (change)="showPassword.set(show.checked)" />
+            <label class="form-check-label" for="show">Show password</label>
+          </div>
+
+          @if (accountType() === 'Staff') {
+            <p class="small text-muted mt-3 mb-0">The admin must approve your account before you can log in.</p>
+          }
+
+          <button type="submit" class="btn btn-primary btn-lg w-100 mt-3" [disabled]="busy()">
+            {{ busy() ? 'Creating account...' : 'Sign up as ' + accountType() }}
+          </button>
+        </form>
+      }
+
+      <p class="text-center text-muted small mt-3 mb-0">
+        Already have an account? <a routerLink="/login">Login</a>
+      </p>
+    </div>
+  </div>
+</div>

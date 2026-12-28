@@ -1,0 +1,47 @@
+<div class="container py-4" style="max-width: 420px">
+  <div class="card">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <div class="fs-1">☕</div>
+        <h2 class="mb-1">Welcome back</h2>
+        <p class="text-muted mb-0">Sign in to Arsh Cafe</p>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-danger">{{ error() }}</div>
+      }
+
+      @if (pending()) {
+        <div class="alert alert-warning" role="alert">
+          Please wait until the admin assigns you as a staff.
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="mb-3">
+          <label class="form-label" for="username">Username or phone number</label>
+          <input id="username" class="form-control form-control-lg" formControlName="username"
+                 autocomplete="username" />
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <div class="text-danger small ps-3">Enter your username or phone number.</div>
+          }
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input id="password" type="password" class="form-control form-control-lg"
+                 formControlName="password" autocomplete="current-password" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <div class="text-danger small ps-3">Password is required.</div>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100">Login</button>
+      </form>
+
+      <p class="text-center text-muted small mt-3 mb-0">
+        New here? <a routerLink="/register">Create an account</a>
+      </p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+<nav class="navbar app-navbar sticky-top mb-4">
+  <div class="container flex-wrap gap-2">
+    <a class="navbar-brand" routerLink="/">
+      <span class="brand-mark">ARSH CAFE</span>
+      <span class="brand-tag">Fresh · Warm · Made daily</span>
+    </a>
+
+    <!-- desktop links (hidden on phones) -->
+    <div class="d-none d-md-flex align-items-center gap-2">
+      <a class="nav-link" routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">Menu</a>
+
+      @if (!auth.isStaff()) {
+        <a class="nav-link" routerLink="/cart" routerLinkActive="active">
+          🛒 Cart
+          @if (cart.count() > 0) {
+            <span class="cart-badge">{{ cart.count() }}</span>
+          }
+        </a>
+      }
+
+      @if (auth.role()) {
+        @if (auth.isStaff()) {
+          <a class="nav-link" routerLink="/orders" routerLinkActive="active">Orders</a>
+        }
+        @if (auth.role() === 'Admin') {
+          <a class="nav-link" routerLink="/staff" routerLinkActive="active">Staff</a>
+        }
+        @if (auth.isCustomer()) {
+          <a class="nav-link" routerLink="/my-orders" routerLinkActive="active">My orders</a>
+          <a class="nav-link" routerLink="/profile" routerLinkActive="active">Profile</a>
+        }
+        <span class="role-pill">Role: {{ auth.role() }}</span>
+        <button class="btn btn-outline-dark btn-sm rounded-pill px-3" (click)="logout()">Logout</button>
+      } @else {
+        <a class="nav-link" routerLink="/register" routerLinkActive="active">Sign up</a>
+        <a class="btn btn-primary btn-sm px-3" routerLink="/login">Login</a>
+      }
+    </div>
+  </div>
+</nav>
+
+<router-outlet />
+
+<footer class="site-footer mt-5">
+  <div class="brand-mark">ARSH CAFE</div>
+  <div class="small mt-1">Good coffee, good food, good company · Open daily 8 AM – 11 PM</div>
+</footer>
+
+<!-- phone tab bar (hidden from 768px up) -->
+<nav class="bottom-bar d-md-none">
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <span class="icon">🏠</span>Home
+  </a>
+
+  @if (!auth.isStaff()) {
+    <a routerLink="/cart" routerLinkActive="active">
+      <span class="icon icon-wrap">
+        🛒
+        @if (cart.count() > 0) {
+          <span class="cart-badge">{{ cart.count() }}</span>
+        }
+      </span>Cart
+    </a>
+  }
+
+  @if (auth.role()) {
+    @if (auth.isStaff()) {
+      <a routerLink="/orders" routerLinkActive="active">
+        <span class="icon">🧾</span>Orders
+      </a>
+    }
+    @if (auth.role() === 'Admin') {
+      <a routerLink="/staff" routerLinkActive="active">
+        <span class="icon">👥</span>Staff
+      </a>
+    }
+    @if (auth.isCustomer()) {
+      <a routerLink="/my-orders" routerLinkActive="active">
+        <span class="icon">🧾</span>My orders
+      </a>
+      <a routerLink="/profile" routerLinkActive="active">
+        <span class="icon">👤</span>Profile
+      </a>
+    }
+    <button type="button" (click)="logout()">
+      <span class="icon">🚪</span>Logout
+    </button>
+  } @else {
+    <a routerLink="/login" routerLinkActive="active">
+      <span class="icon">👤</span>Login
+    </a>
+  }
+</nav>

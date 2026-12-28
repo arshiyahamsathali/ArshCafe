@@ -1,0 +1,27 @@
+﻿@model IReadOnlyList<MenuItemViewModel>
+
+<h2>@ViewData["Title"]</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<a asp-action="Create" class="btn btn-primary mb-3">Add item</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price (INR)</th>
+            <th>Available</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <partial name="_MenuRow" model="item" />
+        }
+    </tbody>
+</table>

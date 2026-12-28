@@ -1,0 +1,77 @@
+<div class="container pb-4">
+
+  <!-- banner -->
+  <div class="banner mb-4">
+    <div class="banner-text">
+      <div class="eyebrow">Eat well. Feel good.</div>
+      <h1>Fresh, hot &amp; made to order</h1>
+      <p>Burgers, momos, pasta and more, cooked the moment you order.</p>
+      <button type="button" class="btn btn-primary btn-lg px-4" (click)="scrollToMenu()">
+        {{ auth.isStaff() ? 'View menu' : 'Order Now' }} →
+      </button>
+    </div>
+    <img class="banner-img" src="/images/pizza.png" alt="Pizza" (error)="hideBroken($event)" />
+  </div>
+
+  <!-- search -->
+  <div class="search-wrap mb-4">
+    <span class="search-icon">🔍</span>
+    <input type="search" class="form-control form-control-lg"
+           placeholder="Search burgers, momos, pasta..." (input)="onSearch($event)" />
+  </div>
+
+  <!-- category tiles -->
+  <div class="cat-row mb-4">
+    @for (c of categories(); track c) {
+      <button type="button" class="cat-tile" [class.active]="category() === c"
+              (click)="category.set(c)">
+        <span class="cat-icon">{{ c === 'All' ? '🍴' : iconFor(c) }}</span>
+        <span>{{ c }}</span>
+      </button>
+    }
+  </div>
+
+  <div id="menu" class="d-flex justify-content-between align-items-baseline mb-3">
+    <h2 class="mb-0">{{ category() === 'All' ? 'Our Menu' : category() }}</h2>
+    <small class="text-muted">{{ filtered().length }} dishes</small>
+  </div>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border" style="color: var(--orange)" role="status"></div>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else {
+    <div class="row g-4">
+      @for (item of filtered(); track item.id) {
+        <div class="col-12 col-sm-6 col-lg-4">
+          <div class="card menu-card h-100" [class.unavailable]="!item.isAvailable">
+            <div class="dish-photo">
+              <span class="dish-emoji">{{ iconFor(item.categoryName) }}</span>
+              @if (photo(item); as src) {
+                <img [src]="src" [alt]="item.name" loading="lazy" (error)="hideBroken($event)" />
+              }
+            </div>
+            <div class="card-body dish-body">
+              <h5 class="dish-name">{{ item.name }}</h5>
+              <p class="dish-desc">{{ item.description }}</p>
+
+              <div class="dish-footer">
+                <span class="fs-5 price">₹{{ item.price }}</span>
+                @if (!item.isAvailable) {
+                  <span class="tag tag-off">Sold out</span>
+                } @else if (!auth.isStaff()) {
+                  <button type="button" class="add-btn" (click)="cart.add(item)"
+                          [attr.aria-label]="'Add ' + item.name">+</button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="text-muted">No dishes match your search.</p>
+      }
+    </div>
+  }
+</div>

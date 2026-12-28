@@ -1,0 +1,41 @@
+<div class="container pb-5" style="max-width: 460px">
+  <h2 class="fw-bold mb-3">My profile</h2>
+
+  @if (message()) {
+    <div class="alert alert-success">{{ message() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  <div class="card">
+    <div class="card-body p-4">
+      <p class="text-muted">Username: <strong>{{ username() }}</strong></p>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="mb-3">
+          <label class="form-label" for="fullName">Full name</label>
+          <input id="fullName" type="text" class="form-control" formControlName="fullName" />
+          @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+            <div class="text-danger small ps-3">Full name is required.</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="phone">Phone</label>
+          <input id="phone" type="text" class="form-control" formControlName="phone" maxlength="10" inputmode="numeric" />
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <div class="text-danger small ps-3">Phone must be exactly 10 digits.</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input id="email" type="email" class="form-control" formControlName="email" />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <div class="text-danger small ps-3">Enter a valid email address.</div>
+          }
+        </div>
+        <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">Save</button>
+      </form>
+    </div>
+  </div>
+</div>

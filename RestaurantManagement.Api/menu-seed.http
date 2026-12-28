@@ -1,0 +1,101 @@
+@host = https://localhost:7276
+
+# Category ids: 1 Starters, 2 Main Course, 3 Desserts, 4 Fast Food, 5 Beverages
+# (4 and 5 exist only after the AddCafeCategories migration is applied)
+#
+# HOW TO USE: send the login request first, then send each POST below.
+# Run each POST only once, otherwise you get duplicate dishes.
+
+### 0. Login (send this first)
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "Admin@123" }
+
+### 1. Classic Chicken Burger
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Classic Chicken Burger", "description": "Crispy chicken, cheese and onion in a toasted bun", "price": 149, "categoryId": 4, "isAvailable": true }
+
+### 2. Chicken Shawarma
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Chicken Shawarma", "description": "Grilled chicken wrap with garlic sauce", "price": 129, "categoryId": 4, "isAvailable": true }
+
+### 3. Margherita Pizza
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Margherita Pizza", "description": "Tomato, mozzarella and fresh basil", "price": 249, "categoryId": 4, "isAvailable": true }
+
+### 4. Spicy Chicken 65
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Spicy Chicken 65", "description": "Crisp fried chicken tossed in hot spices", "price": 199, "categoryId": 1, "isAvailable": true }
+
+### 5. Fried Chicken
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Fried Chicken", "description": "Golden, crunchy and juicy", "price": 229, "categoryId": 1, "isAvailable": true }
+
+### 6. Chicken Momos
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Chicken Momos", "description": "Steamed dumplings with red chilli chutney", "price": 129, "categoryId": 1, "isAvailable": true }
+
+### 7. Fried Momos
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Fried Momos", "description": "Crispy fried dumplings with a spicy dip", "price": 139, "categoryId": 1, "isAvailable": true }
+
+### 8. Tandoori Chicken
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Tandoori Chicken", "description": "Clay-oven roasted chicken with smoky spices", "price": 279, "categoryId": 1, "isAvailable": true }
+
+### 9. Creamy Pasta
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Creamy Pasta", "description": "Penne in a rich white sauce", "price": 189, "categoryId": 2, "isAvailable": true }
+
+### 10. Cheese Pasta
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Cheese Pasta", "description": "Baked pasta loaded with melted cheese", "price": 209, "categoryId": 2, "isAvailable": true }
+
+### 11. Mint Mojito
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Mint Mojito", "description": "Fresh mint, lime and soda over ice", "price": 99, "categoryId": 5, "isAvailable": true }
+
+### 12. Chocolate Cake
+POST {{host}}/api/menuitems
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+
+{ "name": "Chocolate Cake", "description": "Moist chocolate layers with ganache", "price": 119, "categoryId": 3, "isAvailable": true }
+
+### Check: list everything
+GET {{host}}/api/menuitems

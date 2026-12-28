@@ -1,0 +1,65 @@
+<div class="container pb-4" style="max-width: 720px">
+  <h2 class="mb-4">Your Cart</h2>
+
+  @if (cart.lines().length === 0) {
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <div class="fs-1">🛒</div>
+        <p class="text-muted mb-3">Your cart is empty.</p>
+        <a routerLink="/" class="btn btn-primary px-4">Browse the menu</a>
+      </div>
+    </div>
+  } @else {
+    @for (line of cart.lines(); track line.item.id) {
+      <div class="card mb-3">
+        <div class="card-body d-flex align-items-center flex-wrap gap-2 gap-sm-3">
+          @if (photo(line.item); as src) {
+            <img class="cart-thumb" [src]="src" [alt]="line.item.name" />
+          } @else {
+            <div class="cart-thumb cart-thumb-emoji">🍽️</div>
+          }
+
+          <div class="flex-grow-1" style="flex-basis: 110px; min-width: 0">
+            <div class="fw-semibold">{{ line.item.name }}</div>
+            <div class="price">₹{{ line.item.price }}</div>
+          </div>
+
+          <div class="qty">
+            <button type="button" (click)="cart.decrease(line.item.id)" aria-label="Decrease">−</button>
+            <span>{{ line.quantity }}</span>
+            <button type="button" (click)="cart.add(line.item)" aria-label="Increase">+</button>
+          </div>
+
+          <div class="fw-bold text-end ms-auto" style="min-width: 60px">
+            ₹{{ line.item.price * line.quantity }}
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+          <span>Total</span>
+          <span class="price">₹{{ cart.total() }}</span>
+        </div>
+        <label class="form-label" for="table">Your table</label>
+        <select id="table" class="form-select mb-3" #choice (change)="table.set(+choice.value)">
+          <option value="0" [selected]="!table()">Choose table number</option>
+          @for (n of tables; track n) {
+            <option [value]="n" [selected]="n === table()">Table {{ n }}</option>
+          }
+        </select>
+        @if (error()) {
+          <div class="alert alert-danger py-2">{{ error() }}</div>
+        }
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-dark" (click)="cart.clear()">Clear cart</button>
+          <button type="button" class="btn btn-primary flex-grow-1" [disabled]="busy()" (click)="checkout()">
+            {{ busy() ? 'Placing order…' : 'Place order' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

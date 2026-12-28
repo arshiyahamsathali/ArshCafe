@@ -1,0 +1,8 @@
+﻿@model MenuItemViewModel
+
+<tr>
+    <td>@Model.Name</td>
+    <td>@Model.Category</td>
+    <td>@Model.Price.ToString("0.00")</td>
+    <td>@(Model.IsAvailable ? "Yes" : "No")</td>
+</tr>

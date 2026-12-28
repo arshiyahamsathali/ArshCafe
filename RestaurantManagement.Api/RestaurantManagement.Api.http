@@ -1,0 +1,437 @@
+@host = https://localhost:7276
+
+### 1. GET categories
+GET {{host}}/api/categories
+
+### 2. GET all menu items
+GET {{host}}/api/menuitems
+
+### 3. GET filtered (Starters, available)
+GET {{host}}/api/menuitems?categoryId=1&isAvailable=true
+
+### 4. GET one
+GET {{host}}/api/menuitems/1
+
+### 5. GET one that does not exist (expect 404)
+GET {{host}}/api/menuitems/999
+
+### 6. POST create (expect 201)
+POST {{host}}/api/menuitems
+Content-Type: application/json
+
+{
+  "name": "Veg Biryani",
+  "description": "Aromatic rice with vegetables",
+  "price": 260,
+  "categoryId": 2,
+  "isAvailable": true
+}
+
+### 7. POST with a category that does not exist (expect 400)
+POST {{host}}/api/menuitems
+Content-Type: application/json
+
+{
+  "name": "Mystery Dish",
+  "price": 100,
+  "categoryId": 99
+}
+
+### 8. PUT replace (expect 204)
+PUT {{host}}/api/menuitems/1
+Content-Type: application/json
+
+{
+  "name": "Paneer Tikka Special",
+  "description": "Smoky grilled paneer",
+  "price": 250,
+  "categoryId": 1,
+  "isAvailable": true
+}
+
+### 9. PATCH only the price (expect 200)
+PATCH {{host}}/api/menuitems/2
+Content-Type: application/json
+
+{
+  "price": 360
+}
+
+### 10. DELETE (expect 204)
+DELETE {{host}}/api/menuitems/3
+
+
+------------------------------------------------
+
+  ### C1. GET all customers
+GET {{host}}/api/customers
+
+### C2. GET search (name or phone)
+GET {{host}}/api/customers?search=A sha
+
+### C3. GET one
+GET {{host}}/api/customers/1
+
+### C4. GET one that does not exist (expect 404)
+GET {{host}}/api/customers/999
+
+### C5. POST create (expect 201)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Meena Iyer",
+  "phone": "9876500003",
+  "email": "meena@example.com"
+}
+
+### C6. POST duplicate phone (expect 409)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Someone Else",
+  "phone": "9876500001"
+}
+
+### C7. PUT update (expect 204)
+PUT {{host}}/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "Asha Rao",
+  "phone": "9876500001",
+  "email": "asha.rao@example.com"
+}
+
+### C8. PUT with another customer's phone (expect 409)
+PUT {{host}}/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "Asha Rao",
+  "phone": "9876500002"
+}
+
+### C9. DELETE the customer you created in C5 (expect 204). Use the id returned by C5, probably 3.
+DELETE {{host}}/api/customers/3
+
+
+---------------------------------
+
+
+### O1. GET all orders (empty at first)
+GET {{host}}/api/orders
+
+### O2. Place an order (expect 201). Total = sum of (current price x quantity)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    { "menuItemId": 1, "quantity": 2 },
+    { "menuItemId": 2, "quantity": 1 }
+  ]
+}
+
+### O3. GET that order (use the id from O2, probably 1)
+GET {{host}}/api/orders/1
+
+### O4. GET orders of one customer
+GET {{host}}/api/orders?customerId=1
+
+### O5. GET orders by status
+GET {{host}}/api/orders?status=Pending
+
+### O6. Customer does not exist (expect 400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 99,
+  "items": [ { "menuItemId": 1, "quantity": 1 } ]
+}
+
+### O7. Empty items (expect 400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": []
+}
+
+### O8. Quantity 0 (expect 400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [ { "menuItemId": 1, "quantity": 0 } ]
+}
+
+### O9. Menu item does not exist (expect 400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [ { "menuItemId": 999, "quantity": 1 } ]
+}
+
+### O10a. Make item 2 unavailable
+PATCH {{host}}/api/menuitems/2
+Content-Type: application/json
+
+{ "isAvailable": false }
+
+### O10b. Order it (expect 409)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [ { "menuItemId": 2, "quantity": 1 } ]
+}
+
+### O10c. Make item 2 available again
+PATCH {{host}}/api/menuitems/2
+Content-Type: application/json
+
+{ "isAvailable": true }
+
+### O11. Pending -> Preparing (expect 200)
+PATCH {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Preparing" }
+
+### O12. Preparing -> Completed (expect 200)
+PATCH {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Completed" }
+
+### O13. Completed -> Pending (expect 409)
+PATCH {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Pending" }
+
+### O14. Invalid status name (expect 400)
+PATCH {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": "Flying" }
+
+### O15. Order that does not exist (expect 404)
+GET {{host}}/api/orders/999
+
+### O16. Delete a customer who has orders (expect 409)
+DELETE {{host}}/api/customers/1
+
+
+---------------------
+
+### Check price
+GET {{host}}/api/menuitems/1
+
+### Change price to 999
+PATCH {{host}}/api/menuitems/1
+Content-Type: application/json
+
+{
+  "price": 999
+}
+### Old order
+GET {{host}}/api/orders/1
+
+### Restore price
+PATCH {{host}}/api/menuitems/1
+Content-Type: application/json
+
+{
+  "price": 250
+}
+
+### V1. Menu item with blank name, negative price, bad category (expect 400, 3 errors)
+POST {{host}}/api/menuitems
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -50,
+  "categoryId": 0
+}
+
+### V2. Empty JSON object (expect 400, errors for name, price, categoryId)
+POST {{host}}/api/menuitems
+Content-Type: application/json
+
+{ }
+
+### V3. Broken JSON (expect 400)
+POST {{host}}/api/menuitems
+Content-Type: application/json
+
+{ "name": "Pizza", "price":
+
+### V4. Customer with bad phone and email (expect 400)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "phone": "12345",
+  "email": "not-an-email"
+}
+
+### V5. Order with empty items (expect 400)
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": []
+}
+
+### V6. Order with bad item values (expect 400, errors for Items[0] and Items[1])
+POST {{host}}/api/orders
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "items": [
+    { "menuItemId": 1, "quantity": 0 },
+    { "menuItemId": 0, "quantity": 999 }
+  ]
+}
+
+### V7. Status that does not exist as a number (expect 400)
+PATCH {{host}}/api/orders/1/status
+Content-Type: application/json
+
+{ "status": 99 }
+
+### V8. Duplicate phone (expect 409 as ProblemDetails JSON, not plain text)
+POST {{host}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Someone Else",
+  "phone": "9876500001"
+}
+
+### V9. Unknown URL (expect 404 as ProblemDetails JSON)
+GET {{host}}/api/doesnotexist
+
+### V10. A valid menu item still works (expect 201)
+POST {{host}}/api/menuitems
+Content-Type: application/json
+
+{
+  "name": "Masala Dosa",
+  "description": "Crispy rice crepe",
+  "price": 120,
+  "categoryId": 2,
+  "isAvailable": true
+}
+###
+ GET {{host}}/api/boom
+
+
+
+###
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "Admin@123" }
+
+###
+# @name staffLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "staff", "password": "Staff@123" }
+
+### No token: expect 401
+GET {{host}}/api/orders
+
+### Staff views orders: expect 200
+GET {{host}}/api/orders
+Authorization: Bearer {{staffLogin.response.body.$.token}}
+
+### Staff adds menu item: expect 403
+POST {{host}}/api/menuitems
+Authorization: Bearer {{staffLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Veg Pulao", "price": 200, "categoryId": 2, "isAvailable": true }
+
+### Admin adds menu item: expect 201
+POST {{host}}/api/menuitems
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Veg Pulao", "price": 200, "categoryId": 2, "isAvailable": true }
+
+
+
+### P8-A: read the item
+# @name readItem
+GET {{host}}/api/menuitems/2
+
+### P8-B: first save (expect 204)
+PUT {{host}}/api/menuitems/2
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Butter Chicken", "description": "Creamy tomato gravy", "price": 360, "categoryId": 2, "isAvailable": true, "rowVersion": "{{readItem.response.body.$.rowVersion}}" }
+
+### P8-C: second save with the OLD stamp (expect 409)
+PUT {{host}}/api/menuitems/2
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "name": "Butter Chicken", "description": "Creamy tomato gravy", "price": 380, "categoryId": 2, "isAvailable": true, "rowVersion": "{{readItem.response.body.$.rowVersion}}" }
+
+
+
+### P11-A: place an order (expect 201)
+POST {{host}}/api/orders
+Authorization: Bearer {{staffLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "customerId": 1, "items": [ { "menuItemId": 2, "quantity": 2 } ] }
+
+### P11-B: order an unavailable dish (expect 409)
+POST {{host}}/api/orders
+Authorization: Bearer {{staffLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "customerId": 1, "items": [ { "menuItemId": 3, "quantity": 1 } ] }
+
+
+### P11-C: admin marks Paneer Tikka unavailable (expect 200)
+PATCH {{host}}/api/menuitems/1
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "isAvailable": false }
+
+### P11-D: staff orders it (expect 409)
+POST {{host}}/api/orders
+Authorization: Bearer {{staffLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "customerId": 1, "items": [ { "menuItemId": 1, "quantity": 1 } ] }
+
+### P11-E: admin makes it available again (expect 200)
+PATCH {{host}}/api/menuitems/1
+Authorization: Bearer {{adminLogin.response.body.$.token}}
+Content-Type: application/json
+
+{ "isAvailable": true }
+

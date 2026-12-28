@@ -1,0 +1,57 @@
+<div class="container pb-5" style="max-width: 760px">
+  <h2 class="fw-bold mb-4">{{ mine ? 'My orders' : 'Orders' }}</h2>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @for (o of orders(); track o.id) {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="fw-bold mb-0">{{ o.orderNumber }}</h5>
+            <small class="text-muted">{{ o.customerName }} · @if (o.tableNumber) { Table {{ o.tableNumber }} · } {{ o.orderDate | date: 'medium' }}</small>
+          </div>
+          <span class="badge rounded-pill"
+                [class.text-bg-success]="o.status === 'Completed'"
+                [class.text-bg-warning]="o.status === 'Pending'"
+                [class.text-bg-secondary]="o.status !== 'Completed' && o.status !== 'Pending'">
+            {{ o.status }}
+          </span>
+        </div>
+
+        <hr />
+
+        @for (line of o.items; track line.menuItemId) {
+          <div class="d-flex justify-content-between">
+            <span>{{ line.menuItemName }} × {{ line.quantity }}</span>
+            <span>₹{{ line.lineTotal }}</span>
+          </div>
+        }
+
+        <div class="d-flex justify-content-between fw-bold mt-2 price">
+          <span>Total</span>
+          <span>₹{{ o.totalAmount }}</span>
+        </div>
+
+        @if (!mine && nextSteps(o.status).length) {
+          <div class="d-flex gap-2 mt-3">
+            @for (step of nextSteps(o.status); track step) {
+              <button type="button" class="btn btn-sm"
+                      [class.btn-primary]="step !== 'Cancelled'"
+                      [class.btn-outline-danger]="step === 'Cancelled'"
+                      (click)="setStatus(o, step)">
+                {{ step === 'Cancelled' ? 'Cancel order' : 'Mark ' + step }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  } @empty {
+    @if (!error()) {
+      <p class="text-muted">No orders yet.</p>
+    }
+  }
+</div>
