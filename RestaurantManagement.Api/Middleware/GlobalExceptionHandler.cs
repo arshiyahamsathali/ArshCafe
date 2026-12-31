@@ -48,7 +48,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             {
                 Status = status,
                 Title = title,
-                Detail = _environment.IsDevelopment() ? exception.Message : null,   // hidden in production
+                Detail = _environment.IsDevelopment() ? exception.Message : null,  
                 Instance = httpContext.Request.Path
             }
         });
