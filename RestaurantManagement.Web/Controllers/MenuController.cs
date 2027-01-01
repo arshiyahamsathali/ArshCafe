@@ -10,14 +10,14 @@ public class MenuController : Controller
 
     public MenuController(MenuStore store) => _store = store;
 
-    // GET /Menu  -> list page
+    // GET /Menu  -> list page (see the menu)
     public IActionResult Index()
     {
         ViewData["Title"] = "Our Menu";
         return View(_store.GetAll());
     }
 
-    // GET /Menu/Create  -> empty form
+    // GET /Menu/Create  -> empty form (add an item)
     [HttpGet]
     public IActionResult Create() => View(new MenuItemViewModel());
 
